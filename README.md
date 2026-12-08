@@ -37,15 +37,3 @@ Poi aprire http://localhost:9000.
 cd backend
 ./mvnw test
 ```
-
-## Scelte implementative
-
-- **Database simulato:** come consentito dalla traccia, le attività sono una variabile in memoria
-  (`ActivitiesData.ACTIVITIES`), usata direttamente dal service.
-- **Aggregazione** (`ActivitiesServiceImpl`): le attività vengono raggruppate per il primo campo scelto, poi, dentro
-  ogni gruppo, per il secondo, e così via; le ore vengono sommate. I gruppi mantengono l'ordine di prima apparizione
-  nei dati, come negli esempi della traccia.
-- **Date:** le date arrivano in UTC (es. `2021-08-26T22:00:00.000Z`). Il giorno viene calcolato nel fuso
-  `Europe/Rome` (configurabile in `application.yaml`), per cui quella attività appartiene al 27 agosto 2021.
-- **Frontend:** la pagina mostra all'avvio i dati non aggregati. Ogni clic su un campo lo aggiunge in coda alla
-  selezione (o lo rimuove) e il risultato viene richiesto di nuovo al backend.
