@@ -38,26 +38,6 @@ cd backend
 ./mvnw test
 ```
 
-## API
-
-`GET /api/activities?groupBy=project,employee`
-
-- `groupBy` (facoltativo): campi di aggregazione separati da virgola, nell'ordine desiderato.
-  Valori ammessi: `project`, `employee`, `date`. Senza `groupBy` le attività vengono restituite senza aggregazione.
-- Un valore non valido restituisce `400 Bad Request`.
-
-Esempio di risposta:
-
-```json
-{
-  "columns": ["project", "hours"],
-  "rows": [
-    { "project": { "id": 1, "name": "Mars Rover" }, "hours": 11 },
-    { "project": { "id": 2, "name": "Manhattan" }, "hours": 9 }
-  ]
-}
-```
-
 ## Scelte implementative
 
 - **Database simulato:** come consentito dalla traccia, le attività sono una variabile in memoria
