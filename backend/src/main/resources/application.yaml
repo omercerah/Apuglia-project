@@ -1,0 +1,8 @@
+server:
+  port: 8090
+
+aggregazioni:
+  # Fuso orario usato per ricavare il giorno di ogni attività (le date arrivano in UTC)
+  zone: Europe/Rome
+  # Origine del frontend autorizzata per le chiamate CORS
+  allowed-origin: http://localhost:9000

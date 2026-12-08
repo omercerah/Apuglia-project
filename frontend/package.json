@@ -1,0 +1,32 @@
+{
+  "name": "aggregazioni-fe",
+  "version": "1.0.0",
+  "description": "Aggregazioni multiple - Frontend",
+  "productName": "Aggregazioni multiple",
+  "private": true,
+  "scripts": {
+    "dev": "quasar dev",
+    "build": "quasar build"
+  },
+  "dependencies": {
+    "@quasar/extras": "^1.16.12",
+    "axios": "^1.7.4",
+    "core-js": "^3.6.5",
+    "quasar": "^2.16.5",
+    "vue": "^3.4.0",
+    "vue-router": "^4.0.0"
+  },
+  "devDependencies": {
+    "@quasar/app-webpack": "^3.13.2"
+  },
+  "browserslist": [
+    "last 10 Chrome versions",
+    "last 10 Firefox versions",
+    "last 4 Edge versions",
+    "last 7 Safari versions"
+  ],
+  "engines": {
+    "node": ">= 14.19",
+    "npm": ">= 6.13.4"
+  }
+}
