@@ -23,12 +23,9 @@
 
 <script setup>
 import { ref, watch } from 'vue'
-import { useQuasar } from 'quasar'
 import GroupBySelector from 'components/GroupBySelector.vue'
 import ResultTable from 'components/ResultTable.vue'
 import { fetchActivities } from 'src/request/activitiesApi'
-
-const $q = useQuasar()
 
 const groupBy = ref([])
 const columns = ref([])
@@ -41,13 +38,10 @@ const loadActivities = async () => {
     const result = await fetchActivities(groupBy.value)
     columns.value = result.columns
     rows.value = result.rows
-  } catch (error) {
-    $q.notify({ type: 'negative', message: 'Impossibile caricare le attività' })
   } finally {
     loading.value = false
   }
 }
-
 
 watch(groupBy, loadActivities, { immediate: true })
 </script>

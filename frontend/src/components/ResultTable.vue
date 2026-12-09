@@ -9,13 +9,9 @@
     :pagination="{ rowsPerPage: 0 }"
     hide-pagination
   >
-    <!--
-      :key con il nome della colonna: quando cambia l'ordine delle colonne la cella viene ricreata
-      invece di essere riutilizzata con il contenuto di un'altra colonna.
-    -->
     <template #body-cell-project="props">
       <q-td :key="props.col.name" :props="props">
-        <span class="project-dot" :style="{ backgroundColor: projectColor(props.row.project) }" />
+        <span class="project-dot" :style="{ background: `hsl(${props.row.project.id * 120}, 65%, 55%)` }" />
         {{ props.value }}
       </q-td>
     </template>
@@ -56,6 +52,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import { date } from 'quasar'
 
 const props = defineProps({
   columns: { type: Array, required: true },
@@ -70,30 +67,17 @@ const COLUMN_DEFINITIONS = {
   hours: { label: 'Hours', align: 'right', field: (row) => row.hours }
 }
 
-const PROJECT_COLORS = ['#4f7cff', '#ff8a4c', '#22a06b', '#a855f7', '#e5484d', '#0ea5e9']
-
-// L'ordine delle colonne arriva dal backend e segue l'ordine di scelta dei campi
 const tableColumns = computed(() =>
   props.columns.map((name) => ({ name, ...COLUMN_DEFINITIONS[name] }))
 )
 
-// L'ordine delle righe arriva già corretto dal backend: nessun ordinamento lato client
 const tableRows = computed(() =>
   props.rows.map((row, index) => ({ key: index, ...row }))
 )
 
 const totalHours = computed(() => props.rows.reduce((sum, row) => sum + row.hours, 0))
 
-const projectColor = (project) => PROJECT_COLORS[(project.id - 1) % PROJECT_COLORS.length]
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-
-// "2021-08-27" -> "27 Aug 2021" (la data è già nel giorno locale, calcolato dal backend)
-const formatDate = (isoDate) => {
-  if (!isoDate) return ''
-  const [year, month, day] = isoDate.split('-')
-  return `${day} ${MONTHS[Number(month) - 1]} ${year}`
-}
+const formatDate = (value) => date.formatDate(date.extractDate(value, 'YYYY-MM-DD'), 'DD MMM YYYY')
 </script>
 
 <style scoped>

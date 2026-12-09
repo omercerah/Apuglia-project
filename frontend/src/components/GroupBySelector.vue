@@ -38,7 +38,6 @@ const FIELDS = [
 ]
 
 const props = defineProps({
-  // campi selezionati, nell'ordine in cui sono stati scelti
   modelValue: { type: Array, required: true }
 })
 
@@ -48,7 +47,6 @@ const isSelected = (key) => props.modelValue.includes(key)
 
 const positionOf = (key) => props.modelValue.indexOf(key) + 1
 
-// Se il campo non è selezionato lo aggiunge in fondo, altrimenti lo rimuove
 const toggle = (key) => {
   const next = isSelected(key)
     ? props.modelValue.filter((k) => k !== key)
