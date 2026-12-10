@@ -30,10 +30,3 @@ npm run dev
 ```
 
 Poi aprire http://localhost:9000.
-
-**Test del backend:**
-
-```bash
-cd backend
-./mvnw test
-```
