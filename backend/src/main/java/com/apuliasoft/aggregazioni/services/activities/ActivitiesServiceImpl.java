@@ -1,14 +1,12 @@
 package com.apuliasoft.aggregazioni.services.activities;
 
 import com.apuliasoft.aggregazioni.data.ActivitiesData;
-import com.apuliasoft.aggregazioni.dto.Activity;
-import com.apuliasoft.aggregazioni.dto.AggregatedRow;
-import com.apuliasoft.aggregazioni.dto.AggregationResult;
+import com.apuliasoft.aggregazioni.dto.ActivityDto;
 import com.apuliasoft.aggregazioni.dto.GroupField;
+import com.apuliasoft.aggregazioni.services.activities.mappers.ActivitiesEntitiesToDtoMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -18,7 +16,7 @@ import java.util.stream.Collectors;
 @Service
 public class ActivitiesServiceImpl implements ActivitiesService {
 
-    private static final String HOURS_COLUMN = "hours";
+    private final ActivitiesEntitiesToDtoMapper activitiesEntitiesToDtoMapper = new ActivitiesEntitiesToDtoMapper();
 
     private final ZoneId zone;
 
@@ -27,70 +25,46 @@ public class ActivitiesServiceImpl implements ActivitiesService {
     }
 
     @Override
-    public AggregationResult aggregate(List<GroupField> groupBy) {
-        List<Activity> activities = ActivitiesData.ACTIVITIES;
+    public List<ActivityDto> getActivities(List<GroupField> groupBy) {
+        List<ActivityDto> activities = activitiesEntitiesToDtoMapper.activityEntityListToActivityDtoList(ActivitiesData.ACTIVITIES, zone);
 
         if (groupBy.isEmpty()) {
-            List<GroupField> allFields = List.of(GroupField.values());
-            List<AggregatedRow> rows = activities.stream()
-                    .map(activity -> toRow(activity, allFields, activity.hours()))
-                    .toList();
-            return new AggregationResult(columnsOf(allFields), rows);
+            return activities;
         }
 
-        List<AggregatedRow> rows = new ArrayList<>();
-        groupRecursively(activities, groupBy, 0, rows);
-        return new AggregationResult(columnsOf(groupBy), rows);
+        List<ActivityDto> result = new ArrayList<>();
+        groupActivities(activities, groupBy, 0, result);
+        return result;
     }
 
-    /**
-     * Raggruppa per il campo al livello corrente, poi, dentro ogni gruppo, per il campo successivo.
-     * I gruppi mantengono l'ordine di prima apparizione nei dati (LinkedHashMap), così l'ordine
-     * di scelta dei campi determina l'ordinamento delle righe.
-     */
-    private void groupRecursively(List<Activity> activities, List<GroupField> groupBy, int level,
-                                  List<AggregatedRow> rows) {
+    private void groupActivities(List<ActivityDto> activities, List<GroupField> groupBy, int level, List<ActivityDto> result) {
         if (level == groupBy.size()) {
-            int totalHours = activities.stream().mapToInt(Activity::hours).sum();
-            rows.add(toRow(activities.get(0), groupBy, totalHours));
+            result.add(sumActivities(activities, groupBy));
             return;
         }
 
         GroupField field = groupBy.get(level);
         activities.stream()
-                .collect(Collectors.groupingBy(activity -> keyOf(activity, field), LinkedHashMap::new, Collectors.toList()))
+                .collect(Collectors.groupingBy(activity -> valueOf(activity, field), LinkedHashMap::new, Collectors.toList()))
                 .values()
-                .forEach(group -> groupRecursively(group, groupBy, level + 1, rows));
+                .forEach(group -> groupActivities(group, groupBy, level + 1, result));
     }
 
-    private Object keyOf(Activity activity, GroupField field) {
+    private ActivityDto sumActivities(List<ActivityDto> activities, List<GroupField> groupBy) {
+        ActivityDto first = activities.get(0);
+        return ActivityDto.builder()
+                .project(groupBy.contains(GroupField.PROJECT) ? first.getProject() : null)
+                .employee(groupBy.contains(GroupField.EMPLOYEE) ? first.getEmployee() : null)
+                .date(groupBy.contains(GroupField.DATE) ? first.getDate() : null)
+                .hours(activities.stream().mapToInt(ActivityDto::getHours).sum())
+                .build();
+    }
+
+    private Object valueOf(ActivityDto activity, GroupField field) {
         return switch (field) {
-            case PROJECT -> activity.project();
-            case EMPLOYEE -> activity.employee();
-            case DATE -> localDateOf(activity);
+            case PROJECT -> activity.getProject();
+            case EMPLOYEE -> activity.getEmployee();
+            case DATE -> activity.getDate();
         };
-    }
-
-    /**
-     * Tutte le attività di un gruppo condividono i valori dei campi aggregati,
-     * quindi la prima attività del gruppo basta per costruire la riga.
-     */
-    private AggregatedRow toRow(Activity activity, List<GroupField> fields, int hours) {
-        return new AggregatedRow(
-                fields.contains(GroupField.PROJECT) ? activity.project() : null,
-                fields.contains(GroupField.EMPLOYEE) ? activity.employee() : null,
-                fields.contains(GroupField.DATE) ? localDateOf(activity) : null,
-                hours
-        );
-    }
-
-    private LocalDate localDateOf(Activity activity) {
-        return activity.date().atZone(zone).toLocalDate();
-    }
-
-    private static List<String> columnsOf(List<GroupField> fields) {
-        List<String> columns = new ArrayList<>(fields.stream().map(GroupField::getKey).toList());
-        columns.add(HOURS_COLUMN);
-        return columns;
     }
 }

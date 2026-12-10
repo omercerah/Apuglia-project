@@ -35,9 +35,10 @@ const loading = ref(false)
 const loadActivities = async () => {
   loading.value = true
   try {
-    const result = await fetchActivities(groupBy.value)
-    columns.value = result.columns
-    rows.value = result.rows
+    rows.value = await fetchActivities(groupBy.value)
+    columns.value = groupBy.value.length
+      ? [...groupBy.value, 'hours']
+      : ['project', 'employee', 'date', 'hours']
   } finally {
     loading.value = false
   }
